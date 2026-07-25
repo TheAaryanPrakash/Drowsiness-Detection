@@ -321,6 +321,93 @@ html, body {
   to { transform: scale(1.05); }
 }
 
+/* Non-flashing alert variant: used when the visitor's OS requests reduced
+   motion, or they opt in via the "Reduce flashing" toggle. No strobing or
+   scaling — a steady tint and a gently pulsing border only. */
+body.reduce-flash #flash-overlay.active {
+  animation: none;
+  opacity: 0.28;
+  background: var(--red);
+}
+
+body.reduce-flash .flash-text span {
+  animation: pulse-border 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-border {
+  0%, 100% { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(225, 29, 46, 0.5); }
+  50% { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25), 0 0 0 10px rgba(225, 29, 46, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #flash-overlay.active {
+    animation: none;
+    opacity: 0.28;
+    background: var(--red);
+  }
+
+  .flash-text span {
+    animation: pulse-border 1.4s ease-in-out infinite;
+  }
+}
+
+/* ---------- Start-monitoring gate ---------- */
+.start-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 20, 20, 0.55);
+  padding: 20px;
+}
+
+.start-gate.dismissed { display: none; }
+
+.start-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--red);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  padding: 32px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.start-card h2 { margin-top: 0; }
+.start-card p { color: var(--muted); line-height: 1.55; }
+
+.start-button {
+  margin-top: 8px;
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: 999px;
+  padding: 12px 30px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.start-button:hover { background: var(--red-dark); }
+
+/* ---------- Settings toggle ---------- */
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.settings-toggle input { accent-color: var(--red); }
+
 /* ---------- How it works page ---------- */
 .steps {
   display: grid;

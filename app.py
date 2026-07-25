@@ -23,6 +23,12 @@ SHAPE_PREDICTOR_PATH = "models/shape_predictor_68_face_landmarks.dat"
 CAMERA_INDEX = 0
 PORT = 8000
 
+# Binds to localhost only by default. The video feed has no authentication,
+# so anyone who can reach this address can watch your webcam — switch to
+# "0.0.0.0" only if you deliberately want it reachable from other devices
+# on your network (e.g. viewing from a phone), and understand that risk.
+HOST = "127.0.0.1"
+
 ALERT_COLOR = (0, 0, 255)  # BGR red
 EYE_COLOR = (0, 200, 0)
 
@@ -213,4 +219,4 @@ def api_status():
 
 if __name__ == "__main__":
     detector.start()
-    app.run(host="0.0.0.0", port=PORT, debug=False, threaded=True)
+    app.run(host=HOST, port=PORT, debug=False, threaded=True)

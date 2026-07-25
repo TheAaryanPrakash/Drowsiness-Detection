@@ -43,14 +43,24 @@ bzip2 -d models/shape_predictor_68_face_landmarks.dat.bz2
 python3 app.py
 ```
 
-Then open **http://localhost:8000** in your browser. Grant the browser tab
-camera permission if the OS prompts for it.
+Then open **http://localhost:8000** in your browser. The camera is opened
+by the Python process itself (not the browser), so on first run your OS
+may prompt your terminal app for camera access rather than the browser tab.
 
 > Port 8000 is used instead of the Flask default (5000) because macOS's
 > AirPlay Receiver occupies 5000 by default.
 
-- **Dashboard** (`/`) — live video feed, EAR readout, and a flashing
-  red/white full-screen alert with an alarm tone when drowsiness is detected.
+> The server binds to `127.0.0.1` (localhost) only, since the video feed
+> has no authentication — anyone who can reach the address can watch your
+> webcam. Change `HOST` in `app.py` to `"0.0.0.0"` only if you deliberately
+> want it reachable from other devices on your network.
+
+- **Dashboard** (`/`) — live video feed and EAR readout. Press **Start
+  Monitoring** once (browsers require a click before they'll allow alarm
+  audio) to arm the full-screen red/white alert and alarm tone. A "Reduce
+  flashing" toggle swaps the strobe for a steady, non-flashing alert for
+  photosensitive users — it also follows your OS's reduced-motion setting
+  automatically.
 - **How It Works** (`/how-it-works`) — a full breakdown of the detection
   pipeline: face detection, 68-point facial landmarks, the EAR formula, and
   the tuning parameters.

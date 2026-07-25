@@ -1,5 +1,6 @@
 (function () {
   const POLL_MS = 400;
+  const REDUCE_FLASH_KEY = "drowsiness-reduce-flash";
 
   const flashOverlay = document.getElementById("flash-overlay");
   const flashText = document.getElementById("flash-text");
@@ -9,6 +10,9 @@
   const errorBanner = document.getElementById("error-banner");
   const videoFeed = document.getElementById("video-feed");
   const videoPlaceholder = document.getElementById("video-placeholder");
+  const startGate = document.getElementById("start-gate");
+  const startButton = document.getElementById("start-button");
+  const reduceFlashToggle = document.getElementById("reduce-flash-toggle");
 
   const earValue = document.getElementById("ear-value");
   const earThreshold = document.getElementById("ear-threshold");
@@ -19,37 +23,73 @@
 
   let audioCtx = null;
   let beepTimer = null;
-  let wasDrowsy = false;
+  let monitoringStarted = false;
+  let currentDrowsy = false;
+  let effectsOn = false;
+
+  // ---- Accessibility: reduce/disable the flashing alert ----
+  const storedPref = localStorage.getItem(REDUCE_FLASH_KEY);
+  let reduceFlash = storedPref === null
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : storedPref === "true";
+  reduceFlashToggle.checked = reduceFlash;
+  document.body.classList.toggle("reduce-flash", reduceFlash);
+
+  reduceFlashToggle.addEventListener("change", () => {
+    reduceFlash = reduceFlashToggle.checked;
+    document.body.classList.toggle("reduce-flash", reduceFlash);
+    localStorage.setItem(REDUCE_FLASH_KEY, String(reduceFlash));
+  });
+
+  // ---- Audio (must be unlocked by a real user gesture) ----
+  function getAudioCtx() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
 
   function beep() {
     try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = "square";
       osc.frequency.value = 880;
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(ctx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.25);
+      osc.stop(ctx.currentTime + 0.25);
     } catch (e) {
       /* audio unavailable, ignore */
     }
   }
 
-  function setDrowsy(active) {
-    flashOverlay.classList.toggle("active", active);
-    flashText.classList.toggle("active", active);
-    alertBanner.classList.toggle("show", active);
+  startButton.addEventListener("click", () => {
+    getAudioCtx(); // unlock within this click, before any alert can fire
+    monitoringStarted = true;
+    startGate.classList.add("dismissed");
+    applyEffects();
+  });
 
-    if (active && !wasDrowsy) {
+  // ---- Drowsiness effects (screen flash + alarm loop) ----
+  function applyEffects() {
+    const shouldShow = monitoringStarted && currentDrowsy;
+    flashOverlay.classList.toggle("active", shouldShow);
+    flashText.classList.toggle("active", shouldShow);
+
+    if (shouldShow && !effectsOn) {
       beep();
       beepTimer = setInterval(beep, 900);
-    } else if (!active && wasDrowsy) {
+      effectsOn = true;
+    } else if (!shouldShow && effectsOn) {
       clearInterval(beepTimer);
+      effectsOn = false;
     }
-    wasDrowsy = active;
   }
 
   function setPill(state, label) {
@@ -66,7 +106,9 @@
         errorBanner.textContent = data.error;
         errorBanner.classList.add("show");
         setPill("warn", "Camera unavailable");
-        setDrowsy(false);
+        currentDrowsy = false;
+        alertBanner.classList.remove("show");
+        applyEffects();
         videoFeed.style.display = "none";
         videoPlaceholder.style.display = "flex";
         return;
@@ -90,7 +132,9 @@
         setPill("warn", "No face detected");
       }
 
-      setDrowsy(!!data.drowsy);
+      currentDrowsy = !!data.drowsy;
+      alertBanner.classList.toggle("show", currentDrowsy);
+      applyEffects();
     } catch (e) {
       setPill("warn", "Connecting...");
     }

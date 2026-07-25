@@ -7,6 +7,16 @@
      too long, a full-screen red alert and alarm sound will fire immediately.</p>
 </div>
 
+<div class="start-gate" id="start-gate">
+  <div class="start-card">
+    <h2>Start Monitoring</h2>
+    <p>Browsers block alarm audio from playing until you interact with the
+       page, so the screen alert and alarm sound stay off until you press
+       start. The video feed underneath is already live.</p>
+    <button type="button" id="start-button" class="start-button">Start Monitoring</button>
+  </div>
+</div>
+
 <div class="dashboard">
   <section class="card video-panel">
     <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Live webcam feed">
@@ -52,6 +62,11 @@
       &#9888; Drowsiness detected &mdash; wake up!
     </div>
     <div class="error-banner" id="error-banner"></div>
+
+    <label class="settings-toggle">
+      <input type="checkbox" id="reduce-flash-toggle">
+      Reduce flashing (steady alert instead of a strobe)
+    </label>
   </aside>
 </div>
 
