@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}How It Works · Drowsiness Detection{% endblock %}
+{% block content %}
+<div class="page-intro">
+  <h1>How It Works</h1>
+  <p>A walkthrough of the computer-vision pipeline that turns your raw webcam
+     feed into a real-time drowsiness alert.</p>
+</div>
+
+<div>
+  <span class="tag">Computer Vision</span>
+  <span class="tag">dlib 68-point landmarks</span>
+  <span class="tag">Eye Aspect Ratio</span>
+  <span class="tag">Flask + MJPEG streaming</span>
+</div>
+
+<h2 class="section-title">The pipeline, step by step</h2>
+<div class="steps">
+  <div class="step">
+    <div class="num">1</div>
+    <div>
+      <h3>Capture a frame</h3>
+      <p>The Flask backend reads frames from your webcam with OpenCV
+        (<code>cv2.VideoCapture</code>) on a dedicated background thread, so
+        detection never blocks the web server from responding to requests.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">2</div>
+    <div>
+      <h3>Find the face</h3>
+      <p>Each frame is converted to grayscale and passed to dlib's HOG-based
+        frontal face detector, which returns a bounding box for any face
+        present in the frame.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">3</div>
+    <div>
+      <h3>Locate 68 facial landmarks</h3>
+      <p>A pre-trained shape predictor
+        (<code>shape_predictor_68_face_landmarks.dat</code>) maps 68 (x, y)
+        points onto the face &mdash; jaw, brows, nose, mouth, and both eyes.
+        We only need the eye points, indices 36&ndash;41 (left eye) and
+        42&ndash;47 (right eye).</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">4</div>
+    <div>
+      <h3>Compute the Eye Aspect Ratio (EAR)</h3>
+      <p>For each eye, the EAR compares the vertical distance between the
+        eyelids to the horizontal width of the eye. Open eyes produce a
+        roughly constant EAR; as the eyelids close, the vertical distances
+        shrink and the EAR drops sharply toward zero.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">5</div>
+    <div>
+      <h3>Track consecutive low-EAR frames</h3>
+      <p>A single blink also drops the EAR, so one low reading isn't enough.
+        The backend counts consecutive frames where EAR stays below the
+        threshold; only a sustained drop signals drowsiness rather than a
+        normal blink.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">6</div>
+    <div>
+      <h3>Fire the alert</h3>
+      <p>Once the counter reaches the configured number of frames, the
+        backend flags <code>drowsy: true</code> in its status API. The
+        browser polls that endpoint, and the moment it sees the flag, it
+        flashes the screen red/white and plays an alarm tone &mdash; no
+        page reload required.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="section-title">The Eye Aspect Ratio formula</h2>
+<p>
+  Each eye is represented by 6 landmark points <code>p1&hellip;p6</code>,
+  starting at the left corner and moving clockwise. The EAR is:
+</p>
+<div class="formula">
+  EAR&nbsp;=&nbsp;( &#8214;p2&minus;p6&#8214; + &#8214;p3&minus;p5&#8214; )&nbsp;/&nbsp;( 2&nbsp;&#8214;p1&minus;p4&#8214; )
+</div>
+<p>
+  The numerator sums two vertical eye distances; the denominator is one
+  horizontal eye distance, scaled by 2 since there are two vertical
+  measurements. Because the eye width barely changes while blinking, the EAR
+  is roughly constant when eyes are open and collapses toward zero as they
+  close.
+</p>
+
+<div class="gallery">
+  <figure>
+    <img src="{{ url_for('static', filename='img/eye1.jpg') }}" alt="Eye landmark points used for EAR">
+    <figcaption>The 6 landmark points per eye used to compute EAR.</figcaption>
+  </figure>
+  <figure>
+    <img src="{{ url_for('static', filename='img/eye2.png') }}" alt="EAR relationship between open and closed eyes">
+    <figcaption>EAR stays flat while open, then drops sharply on closure.</figcaption>
+  </figure>
+  <figure>
+    <img src="{{ url_for('static', filename='img/eye3.jpg') }}" alt="Summary of the EAR based blink detection">
+    <figcaption>Blinks cause brief dips; drowsiness causes a sustained one.</figcaption>
+  </figure>
+</div>
+
+<h2 class="section-title">Tuning parameters</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Parameter</th><th>Default</th><th>What it controls</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>EAR threshold</td>
+        <td>0.25</td>
+        <td>EAR values below this are treated as "eyes closed" for that frame.</td>
+      </tr>
+      <tr>
+        <td>Consecutive frames</td>
+        <td>20</td>
+        <td>How many closed-eye frames in a row are required before an alert fires
+          (at ~30&nbsp;fps this is roughly 0.6&ndash;0.7 seconds).</td>
+      </tr>
+      <tr>
+        <td>Frame width</td>
+        <td>640px</td>
+        <td>Frames are downscaled before detection to keep the pipeline fast
+          enough for real-time video.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>Both values are constants at the top of <code>app.py</code> and can be
+  adjusted to make the detector more or less sensitive.</p>
+
+<h2 class="section-title">Why a browser front end?</h2>
+<p>
+  The original script displayed its output in an OpenCV desktop window and
+  played a Windows-only beep via <code>winsound</code>. This app instead
+  streams the annotated video as MJPEG over HTTP (<code>/video_feed</code>)
+  and exposes detection results as JSON (<code>/api/status</code>), so the
+  same detector can drive a responsive, cross-platform web UI: the video
+  feed on the dashboard, a live EAR readout, and a full-screen flashing
+  alert with an in-browser alarm tone the instant drowsiness is detected.
+</p>
+{% endblock %}

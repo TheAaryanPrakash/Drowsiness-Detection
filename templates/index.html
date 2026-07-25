@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Drowsiness Detection{% endblock %}
+{% block content %}
+<div class="page-intro">
+  <h1>Live Drowsiness Monitor</h1>
+  <p>Your webcam feed is analyzed in real time. If your eyes stay closed for
+     too long, a full-screen red alert and alarm sound will fire immediately.</p>
+</div>
+
+<div class="dashboard">
+  <section class="card video-panel">
+    <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Live webcam feed">
+    <div class="status-pill" id="status-pill">
+      <span class="status-dot"></span>
+      <span id="status-label">Connecting...</span>
+    </div>
+  </section>
+
+  <aside class="card">
+    <h2>Live Stats</h2>
+    <div class="stat-list">
+      <div class="stat">
+        <span class="label">Eye Aspect Ratio (EAR)</span>
+        <span class="value" id="ear-value">0.000</span>
+      </div>
+      <div class="stat">
+        <span class="label">Alert threshold</span>
+        <span class="value" id="ear-threshold">0.25</span>
+      </div>
+      <div class="stat">
+        <span class="label">Closed-eye frame count</span>
+        <span class="value" id="counter-value">0</span>
+      </div>
+      <div class="stat">
+        <span class="label">Frames needed to alert</span>
+        <span class="value" id="consec-frames">20</span>
+      </div>
+      <div class="stat">
+        <span class="label">Face status</span>
+        <span class="value" id="face-value">&mdash;</span>
+      </div>
+      <div class="stat">
+        <span class="label">Alerts this session</span>
+        <span class="value red" id="alert-count">0</span>
+      </div>
+    </div>
+
+    <div class="alert-banner" id="alert-banner">
+      &#9888; Drowsiness detected &mdash; wake up!
+    </div>
+    <div class="error-banner" id="error-banner"></div>
+  </aside>
+</div>
+
+<p class="video-caption">
+  Curious how the EAR number is calculated and why 20 frames below 0.25 triggers
+  an alert? Read the <a href="{{ url_for('how_it_works') }}">How It Works</a> page.
+</p>
+
+<div class="flash-text" id="flash-text"><span>Wake Up!</span></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
