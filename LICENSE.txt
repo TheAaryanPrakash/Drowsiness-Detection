@@ -1,6 +1,7 @@
 MIT License
 
-Copyright (c) 2017 Akshay Bahadur
+Copyright (c) 2017 Akshay Bahadur (original eye-aspect-ratio detection script)
+Copyright (c) 2026 Aaryan Prakash (Flask web application, front end, and documentation)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
