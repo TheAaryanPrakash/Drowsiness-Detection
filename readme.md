@@ -43,8 +43,11 @@ bzip2 -d models/shape_predictor_68_face_landmarks.dat.bz2
 python3 app.py
 ```
 
-Then open **http://localhost:5000** in your browser. Grant the browser tab
+Then open **http://localhost:8000** in your browser. Grant the browser tab
 camera permission if the OS prompts for it.
+
+> Port 8000 is used instead of the Flask default (5000) because macOS's
+> AirPlay Receiver occupies 5000 by default.
 
 - **Dashboard** (`/`) — live video feed, EAR readout, and a flashing
   red/white full-screen alert with an alarm tone when drowsiness is detected.

@@ -21,6 +21,7 @@ EAR_THRESHOLD = 0.25
 CONSEC_FRAMES = 20
 SHAPE_PREDICTOR_PATH = "models/shape_predictor_68_face_landmarks.dat"
 CAMERA_INDEX = 0
+PORT = 8000
 
 ALERT_COLOR = (0, 0, 255)  # BGR red
 EYE_COLOR = (0, 200, 0)
@@ -212,4 +213,4 @@ def api_status():
 
 if __name__ == "__main__":
     detector.start()
-    app.run(host="0.0.0.0", port=5000, debug=False, threaded=True)
+    app.run(host="0.0.0.0", port=PORT, debug=False, threaded=True)
