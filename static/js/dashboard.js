@@ -7,6 +7,8 @@
   const statusLabel = document.getElementById("status-label");
   const alertBanner = document.getElementById("alert-banner");
   const errorBanner = document.getElementById("error-banner");
+  const videoFeed = document.getElementById("video-feed");
+  const videoPlaceholder = document.getElementById("video-placeholder");
 
   const earValue = document.getElementById("ear-value");
   const earThreshold = document.getElementById("ear-threshold");
@@ -65,9 +67,13 @@
         errorBanner.classList.add("show");
         setPill("warn", "Camera unavailable");
         setDrowsy(false);
+        videoFeed.style.display = "none";
+        videoPlaceholder.style.display = "flex";
         return;
       }
       errorBanner.classList.remove("show");
+      videoFeed.style.display = "block";
+      videoPlaceholder.style.display = "none";
 
       earValue.textContent = data.ear.toFixed(3);
       earThreshold.textContent = data.ear_threshold.toFixed(2);

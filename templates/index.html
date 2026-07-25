@@ -10,6 +10,9 @@
 <div class="dashboard">
   <section class="card video-panel">
     <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Live webcam feed">
+    <div class="video-placeholder" id="video-placeholder" style="display:none;">
+      Camera feed unavailable.<br>Check the error message below.
+    </div>
     <div class="status-pill" id="status-pill">
       <span class="status-dot"></span>
       <span id="status-label">Connecting...</span>
