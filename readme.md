@@ -52,9 +52,6 @@ camera permission if the OS prompts for it.
   pipeline: face detection, 68-point facial landmarks, the EAR formula, and
   the tuning parameters.
 
-A standalone desktop version (`Drowsiness_Detection.py`, OpenCV window +
-Windows `winsound` beep) is also included and works without the web server.
-
 ### Dependencies
 
 - `flask` — web server and front end

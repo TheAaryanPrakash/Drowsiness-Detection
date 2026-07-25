@@ -1,10 +1,10 @@
 """
 Flask web front end for the Drowsiness Detection project.
 
-Wraps the original dlib/OpenCV eye-aspect-ratio (EAR) algorithm from
-Drowsiness_Detection.py in a background thread, streams the annotated
-webcam feed to the browser over MJPEG, and exposes a small JSON status
-API that the front end polls to drive the on-screen drowsiness alert.
+Runs a dlib/OpenCV eye-aspect-ratio (EAR) detector in a background thread,
+streams the annotated webcam feed to the browser over MJPEG, and exposes a
+small JSON status API that the front end polls to drive the on-screen
+drowsiness alert.
 """
 
 import threading

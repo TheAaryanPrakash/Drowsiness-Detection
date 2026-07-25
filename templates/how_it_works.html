@@ -141,12 +141,13 @@
 
 <h2 class="section-title">Why a browser front end?</h2>
 <p>
-  The original script displayed its output in an OpenCV desktop window and
-  played a Windows-only beep via <code>winsound</code>. This app instead
+  Running the detector behind Flask instead of a plain OpenCV desktop window
+  means it can drive a responsive, cross-platform web UI. The backend
   streams the annotated video as MJPEG over HTTP (<code>/video_feed</code>)
-  and exposes detection results as JSON (<code>/api/status</code>), so the
-  same detector can drive a responsive, cross-platform web UI: the video
-  feed on the dashboard, a live EAR readout, and a full-screen flashing
-  alert with an in-browser alarm tone the instant drowsiness is detected.
+  and exposes detection results as JSON (<code>/api/status</code>); the
+  browser turns that into a live video feed on the dashboard, a live EAR
+  readout, and a full-screen flashing alert with an in-browser alarm tone
+  the instant drowsiness is detected &mdash; no native audio APIs or OS-specific
+  code required.
 </p>
 {% endblock %}
