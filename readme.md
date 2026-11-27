@@ -91,8 +91,8 @@ them, an alert is triggered (a single blink isn't enough to trigger it):
 
 <img src="assets/eye3.jpg" width="420">
 
-See the in-app [How It Works](/how-it-works) page for the full formula and
-pipeline breakdown, or the original technique write-up by Adrian Rosebrock:
+See the in-app **How It Works** page (`/how-it-works`, while the app is running)
+for the full formula and pipeline breakdown, or the original technique write-up by Adrian Rosebrock:
 [PyImageSearch — Drowsiness detection with OpenCV](https://www.pyimagesearch.com/2017/05/08/drowsiness-detection-opencv/).
 
 ## License
